@@ -1,0 +1,441 @@
+/* ── Windows 11 Fluent UI Design System ── */
+:root {
+  font-family:
+    "Segoe UI",
+    system-ui,
+    -apple-system,
+    sans-serif;
+  --bg-root: #f3f3f3;
+  --bg-surface-solid: #ffffff;
+  --bg-surface-glass: rgba(255, 255, 255, 0.7);
+  --bg-input: #ffffff;
+  --bg-input-hover: #f6f6f6;
+  --bg-dropzone: #fafafa;
+  --text-main: #111111;
+  --text-secondary: #666666;
+  --text-bright: #000000;
+  --border-subtle: rgba(0, 0, 0, 0.1);
+  --border-strong: rgba(0, 0, 0, 0.2);
+  --accent-primary: #0067c0;
+  --accent-hover: #005a9e;
+  --accent-text: #ffffff;
+  --status-success: #107c10;
+  --status-error: #d13438;
+  --status-warn: #ffb900;
+}
+
+[data-theme="dark"] {
+  --bg-root: #202020;
+  --bg-surface-solid: #2c2c2c;
+  --bg-surface-glass: rgba(40, 40, 40, 0.75);
+  --bg-input: #333333;
+  --bg-input-hover: #3a3a3a;
+  --bg-dropzone: #2a2a2a;
+  --text-main: #ffffff;
+  --text-secondary: #aaaaaa;
+  --text-bright: #ffffff;
+  --border-subtle: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.2);
+  --accent-primary: #4cc2ff;
+  --accent-hover: #47a6d9;
+  --accent-text: #000000;
+  --status-success: #6ccb5f;
+  --status-error: #ff99a4;
+  --status-warn: #fce100;
+}
+
+/* ── Base Layout ── */
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-root);
+  color: var(--text-main);
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+
+.fluent-root {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.fluent-container {
+  width: 100%;
+  max-width: 700px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ── Header ── */
+.fluent-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 10px;
+}
+
+.fluent-title-area {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.fluent-icon {
+  font-size: 24px;
+  color: var(--accent-primary);
+}
+
+.fluent-title {
+  font-size: 20px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.fluent-icon-btn {
+  background: transparent;
+  border: 1px solid var(--border-subtle);
+  color: var(--text-main);
+  border-radius: 6px;
+  width: 32px;
+  height: 32px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.fluent-icon-btn:hover {
+  background: var(--bg-surface-glass);
+  border-color: var(--border-strong);
+}
+
+/* ── Main Surface (Frosted Glass) ── */
+.fluent-surface {
+  background: var(--bg-surface-glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 24px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.05);
+}
+
+.fluent-form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* ── Form Groups & Fields ── */
+.fluent-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fluent-group-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0 0 4px 0;
+  color: var(--accent-primary);
+}
+
+.fluent-group-header-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.fluent-badge {
+  background: var(--accent-primary);
+  color: var(--accent-text);
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-weight: bold;
+}
+
+.fluent-row {
+  display: flex;
+  gap: 16px;
+}
+
+.fluent-row-uneven {
+  align-items: stretch;
+}
+
+.fluent-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+}
+
+/* ── Inputs ── */
+.fluent-input {
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-bottom: 2px solid var(--border-strong);
+  color: var(--text-main);
+  padding: 8px 12px;
+  border-radius: 4px;
+  font-size: 14px;
+  font-family: inherit;
+  transition: all 0.2s;
+}
+
+.fluent-input:focus {
+  outline: none;
+  border-bottom-color: var(--accent-primary);
+  background: var(--bg-surface-solid);
+}
+
+.fluent-textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+/* ── Dropzone ── */
+.fluent-dropzone {
+  background: var(--bg-dropzone);
+  border: 1px dashed var(--border-strong);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-height: 95px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.fluent-dropzone:hover,
+.fluent-dropzone.drag-over {
+  border-color: var(--accent-primary);
+  background: var(--bg-input-hover);
+}
+
+.fluent-dropzone.has-file {
+  border-style: solid;
+  border-color: var(--status-success);
+}
+
+.dropzone-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary);
+}
+
+.dropzone-icon {
+  font-size: 24px;
+}
+
+.dropzone-text {
+  font-size: 12px;
+  font-weight: 500;
+  text-align: center;
+  padding: 0 10px;
+}
+
+/* ── Buttons ── */
+.fluent-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.fluent-btn-primary {
+  background: var(--accent-primary);
+  color: var(--accent-text);
+  border: none;
+  padding: 10px 24px;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.fluent-btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.fluent-btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ── Status Log ── */
+.fluent-status-panel {
+  background: var(--bg-surface-solid);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.fluent-status-title {
+  font-size: 13px;
+  font-weight: 600;
+  margin: 0 0 12px 0;
+  color: var(--text-secondary);
+}
+
+.fluent-status-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-family: "Consolas", monospace;
+  font-size: 12px;
+}
+
+.fluent-log-item {
+  display: flex;
+  gap: 12px;
+}
+
+.log-time {
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.log-info .log-msg {
+  color: var(--text-main);
+}
+.log-success .log-msg {
+  color: var(--status-success);
+}
+.log-error .log-msg {
+  color: var(--status-error);
+}
+.log-warn .log-msg {
+  color: var(--status-warn);
+}
+
+/* ── Modals & Info Buttons (From Phase 4) ── */
+.fluent-info-btn {
+  background: var(--bg-dropzone);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  font-size: 10px;
+  font-weight: bold;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  margin-left: 6px;
+  transition: all 0.15s ease;
+  font-family: inherit;
+}
+
+.fluent-info-btn:hover {
+  background: var(--accent-primary);
+  color: var(--accent-text);
+  border-color: var(--accent-primary);
+}
+
+.fluent-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: fadeIn 0.2s ease;
+}
+
+.fluent-modal-content {
+  background: var(--bg-surface-solid);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  width: 90%;
+  max-width: 450px;
+  padding: 24px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
+  animation: slideUp 0.2s ease;
+}
+
+.fluent-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 16px;
+}
+
+.fluent-modal-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0;
+  color: var(--text-main);
+}
+
+.fluent-modal-close {
+  background: transparent;
+  border: none;
+  font-size: 20px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  line-height: 1;
+  padding: 0 4px;
+}
+
+.fluent-modal-close:hover {
+  color: var(--status-error);
+}
+
+.fluent-modal-body {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-main);
+}
+
+.fluent-modal-body ol {
+  padding-left: 20px;
+  margin-top: 12px;
+  color: var(--text-secondary);
+}
+
+.fluent-modal-body li {
+  margin-bottom: 6px;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

@@ -1,0 +1,60 @@
+# =========================
+# Python & Django (Backend)
+# =========================
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual Environments
+venv/
+env/
+ENV/
+
+# PyInstaller / Compilation artifacts
+build/
+dist/
+*.spec
+*.egg-info/
+
+# Django local database (keep this out of version control)
+db.sqlite3
+db.sqlite3-journal
+
+# =========================
+# Node & React (Frontend)
+# =========================
+# Dependencies
+node_modules/
+.npm/
+
+# Vite production build output
+frontend/dist/
+
+# =========================
+# Electron Builder (Releases)
+# =========================
+# The compiled Windows .exe files and installer builders
+release/
+out/
+dist-electron/
+
+# =========================
+# Security & Secrets
+# =========================
+# NEVER COMMIT THESE! They contain your App Passwords and API Keys
+.env
+.env.local
+.env.*.local
+*.pem
+
+# =========================
+# OS Generated Files
+# =========================
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
