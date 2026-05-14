@@ -23,29 +23,29 @@ const isValuableEmail = (email) => {
 };
 
 const parseRecipientsData = (rawText) => {
-  const lines = rawText.split("\n");
-  const parsedData = [];
-  const emailRegex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/;
+  // 1. The Omni-Regex: Finds anything that looks like an email anywhere in the text
+  // The 'g' at the end means "global" - it won't stop after finding the first one!
+  const emailRegex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
 
-  lines.forEach((line) => {
-    const parts = line.split(",").map((part) => part.trim());
-    const emailMatch = parts[0]?.match(emailRegex);
+  // 2. Extract all raw matches (returns null if none found, so fallback to empty array)
+  const rawMatches = rawText.match(emailRegex) || [];
 
-    if (emailMatch) {
-      const email = emailMatch[0].toLowerCase();
-      if (isValuableEmail(email)) {
-        parsedData.push({
-          email: email,
-          name: parts[1] || "",
-          company: parts[2] || "",
-        });
-      }
+  // 3. Normalize (lowercase), Filter (isValuableEmail), and Deduplicate using a Set
+  const validEmails = new Set();
+
+  rawMatches.forEach((email) => {
+    const cleanEmail = email.toLowerCase();
+    if (isValuableEmail(cleanEmail)) {
+      validEmails.add(cleanEmail);
     }
   });
 
-  return Array.from(
-    new Map(parsedData.map((item) => [item.email, item])).values(),
-  );
+  // 4. Format back into the array of objects the app expects
+  return Array.from(validEmails).map((email) => ({
+    email: email,
+    name: "", // Left blank so your fallback ("there") takes over
+    company: "", // Left blank so your fallback ("your company") takes over
+  }));
 };
 
 function App() {
@@ -192,14 +192,16 @@ function App() {
   };
 
   // --- THE INVERTED LOOP ENGINE ---
+  // --- THE INVERTED LOOP ENGINE ---
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsLoading(true);
     setStatusLog([]);
 
     const recipientData = parseRecipientsData(formData.rawEmails);
+    const totalEmails = recipientData.length;
 
-    if (recipientData.length === 0) {
+    if (totalEmails === 0) {
       addLog(
         "❌ No valid or high-value email addresses found. Check your formatting.",
         "error",
@@ -208,25 +210,27 @@ function App() {
       return;
     }
 
-    const totalEmails = recipientData.length;
-    // --- THE GATEKEEPER ---
-    if (totalEmails > 10 && !isPro) {
+    // --- THE SMART GATEKEEPER ---
+    // If Pro, take all. If Free, slice only the first 10.
+    const activeTargets = isPro ? recipientData : recipientData.slice(0, 10);
+    const processCount = activeTargets.length;
+
+    setProgress({ current: 0, total: processCount });
+
+    if (!isPro && totalEmails > 10) {
       addLog(
-        `🔒 Free tier limit reached. You tried to send ${totalEmails} emails. Upgrade to Pro for unlimited sending.`,
+        `⚠️ Free tier detected. Processing the first 10 targets out of ${totalEmails}...`,
         "warn",
       );
-      setIsLoading(false);
-      setShowProModal(true); // Pop open the paywall
-      return;
+    } else {
+      addLog(`🚀 Initiating sequence for ${processCount} targets...`, "info");
     }
-    setProgress({ current: 0, total: totalEmails });
-    addLog(`🚀 Initiating sequence for ${totalEmails} targets...`, "info");
 
     let successCount = 0;
     let failCount = 0;
 
-    for (let i = 0; i < totalEmails; i++) {
-      const target = recipientData[i];
+    for (let i = 0; i < processCount; i++) {
+      const target = activeTargets[i];
 
       const payload = new FormData();
       payload.append("sender_email", formData.senderEmail);
@@ -234,8 +238,6 @@ function App() {
       payload.append("subject", formData.subject);
       payload.append("body", formData.body);
       payload.append("resume", file);
-
-      // Fallbacks applied here in case user omits name/company
       payload.append("recipient_email", target.email);
       payload.append("recipient_name", target.name || "there");
       payload.append("recipient_company", target.company || "your company");
@@ -245,28 +247,63 @@ function App() {
           headers: { "Content-Type": "multipart/form-data" },
         });
         successCount++;
+        // This line explicitly logs the exact email it successfully sent to!
         addLog(`✅ Delivered: ${target.email}`, "success");
+        // } catch (error) {
+        //   failCount++;
+        //   const errorMessage =
+        //     error.response?.data?.error || "Connection timeout or SMTP block";
+        //   addLog(`❌ Failed: ${target.email} - ${errorMessage}`, "error");
+        // }
       } catch (error) {
         failCount++;
-        const errorMessage =
-          error.response?.data?.error || "Connection timeout or SMTP block";
-        addLog(`❌ Failed: ${target.email} - ${errorMessage}`, "error");
+
+        // --- 🔍 ADVANCED DIAGNOSTIC EXTRACTION ---
+        // 1. Get the HTTP Status Code (e.g., 401, 500, 429)
+        const httpCode = error.response?.status
+          ? `HTTP ${error.response.status}`
+          : "NO_RESPONSE";
+
+        // 2. Get the Axios Network Code (e.g., ERR_CONNECTION_REFUSED, ECONNABORTED)
+        const netCode = error.code ? `[${error.code}]` : "";
+
+        // 3. Get the exact error string Python sent back, or fallback to the JS error
+        const backendMsg =
+          error.response?.data?.error ||
+          error.response?.data?.detail ||
+          error.message;
+
+        // 4. Assemble the ultimate debug string
+        const debugMessage = `${httpCode} ${netCode} - ${backendMsg}`;
+
+        addLog(`❌ Failed: ${target.email} | ${debugMessage}`, "error");
       }
 
-      setProgress({ current: i + 1, total: totalEmails });
+      setProgress({ current: i + 1, total: processCount });
 
-      if (i < totalEmails - 1) {
+      if (i < processCount - 1) {
         const delay = Math.floor(Math.random() * (5500 - 2500 + 1) + 2500);
         await sleep(delay);
       }
     }
 
     addLog(
-      `🏁 Campaign complete. Delivered: ${successCount}. Failed: ${failCount}.`,
+      `🏁 Campaign paused. Delivered: ${successCount}. Failed: ${failCount}.`,
       "info",
     );
     setProgress({ current: 0, total: 0 });
     setIsLoading(false);
+
+    // --- THE PAYWALL TRIGGER ---
+    // After the first 10 finish sending, if there are still more left, pop the modal!
+    if (!isPro && totalEmails > 10) {
+      const remaining = totalEmails - 10;
+      addLog(
+        `🔒 Free tier limit reached. Upgrade to Pro to send to the remaining ${remaining} recruiters!`,
+        "warn",
+      );
+      setShowProModal(true);
+    }
   };
 
   return (

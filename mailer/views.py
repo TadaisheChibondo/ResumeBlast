@@ -64,56 +64,56 @@ class BulkEmailSenderView(APIView):
             return Response({"error": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
     pass
 
-    class GenerateEmailDraftView(APIView):
-        def post(self, request):
-            api_key = request.data.get('gemini_api_key')
-            resume = request.FILES.get('resume')
+class GenerateEmailDraftView(APIView):
+    def post(self, request):
+        api_key = request.data.get('gemini_api_key')
+        resume = request.FILES.get('resume')
 
-            if not api_key or not resume:
-                return Response({"error": "API Key and Resume PDF are required"}, status=status.HTTP_400_BAD_REQUEST)
+        if not api_key or not resume:
+            return Response({"error": "API Key and Resume PDF are required"}, status=status.HTTP_400_BAD_REQUEST)
 
-            try:
-                # 1. Extract Text from the PDF in memory
-                pdf_reader = PyPDF2.PdfReader(io.BytesIO(resume.read()))
-                extracted_text = ""
-                for page in pdf_reader.pages:
-                    extracted_text += page.extract_text() + "\n"
+        try:
+            # 1. Extract Text from the PDF in memory
+            pdf_reader = PyPDF2.PdfReader(io.BytesIO(resume.read()))
+            extracted_text = ""
+            for page in pdf_reader.pages:
+                extracted_text += page.extract_text() + "\n"
 
-                if not extracted_text.strip():
-                    return Response({"error": "Could not extract text from this PDF. It might be an image."}, status=status.HTTP_400_BAD_REQUEST)
+            if not extracted_text.strip():
+                return Response({"error": "Could not extract text from this PDF. It might be an image."}, status=status.HTTP_400_BAD_REQUEST)
 
-                # 2. Configure the Gemini Brain
-                genai.configure(api_key=api_key)
-                model = genai.GenerativeModel('gemini-1.5-flash') # Flash is the fastest and cheapest for text
+            # 2. Configure the Gemini Brain
+            genai.configure(api_key=api_key)
+            model = genai.GenerativeModel('gemini-1.5-flash') # Flash is the fastest and cheapest for text
 
-                # 3. The Master Prompt
-                prompt = f"""
-                You are an expert career coach writing a cold email for a university student applying for an industrial attachment / internship.
-                Read the following resume data and write a professional, punchy, 3-paragraph email.
+            # 3. The Master Prompt
+            prompt = f"""
+            You are an expert career coach writing a cold email for a university student applying for an industrial attachment / internship.
+            Read the following resume data and write a professional, punchy, 3-paragraph email.
                 
-                CRITICAL RULES:
-                - Do NOT use brackets like [Insert Name] except for exactly two tags: {{name}} and {{company}}.
-                - Start the email with "Hi {{name}},"
-                - Mention {{company}} naturally in the first paragraph.
-                - Highlight 1 or 2 impressive technical projects or skills specifically found in the resume.
-                - Provide a concise Subject Line on the very first line, prefixed with "SUBJECT: ".
-                - Provide the email body starting on the next line.
+            CRITICAL RULES:
+            - Do NOT use brackets like [Insert Name] except for exactly two tags: {{name}} and {{company}}.
+            - Start the email with "Hi {{name}},"
+            - Mention {{company}} naturally in the first paragraph.
+            - Highlight 1 or 2 impressive technical projects or skills specifically found in the resume.
+            - Provide a concise Subject Line on the very first line, prefixed with "SUBJECT: ".
+            - Provide the email body starting on the next line.
 
-                RESUME DATA:
-                {extracted_text}
-                """
+            RESUME DATA:
+            {extracted_text}
+            """
 
-                # 4. Generate and Parse
-                response = model.generate_content(prompt)
-                output = response.text.strip().split('\n', 1)
+            # 4. Generate and Parse
+            response = model.generate_content(prompt)
+            output = response.text.strip().split('\n', 1)
                 
-                subject_line = output[0].replace('SUBJECT:', '').strip()
-                body_text = output[1].strip() if len(output) > 1 else ""
+            subject_line = output[0].replace('SUBJECT:', '').strip()
+            body_text = output[1].strip() if len(output) > 1 else ""
 
-                return Response({
-                    "subject": subject_line,
-                    "body": body_text
-                }, status=status.HTTP_200_OK)
+            return Response({
+                "subject": subject_line,
+                "body": body_text
+            }, status=status.HTTP_200_OK)
 
-            except Exception as e:
-                return Response({"error": f"AI Generation Failed: {str(e)}"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        except Exception as e:
+            return Response({"error": f"AI Generation Failed: {str(e)}"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
